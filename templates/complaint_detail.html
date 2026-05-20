@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load crispy_forms_tags %}
+{% load static %}
+{% block css_link %}
+<style>
+/* Add any custom styles for complaint detail page here */
+.complaint-details {
+    padding: 20px 0;
+}
+
+.complaint-header-image {
+    text-align: center;
+    margin-bottom: 30px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.complaint-header-image img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.complaint-header-image h2 {
+    color: white;
+    margin-bottom: 15px;
+    font-weight: 600;
+}
+
+.complaint-header-image p {
+    color: rgba(255,255,255,0.9);
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="complaint-details">
+    <!-- Page Content -->
+    <div class="container">
+
+        <!-- Header  -->
+        <div class="complaint-header-image">
+            <h2>Complaint Management System</h2>
+            <p>Multi-channel complaint submission and management platform</p>
+            <img src="{% static 'users/1.jpg' %}" alt="Complaint Management System - Multi-channel approach" class="img-fluid">
+        </div>
+
+        <div class="row justify-content-center">
+
+            <!-- Post Content Column -->
+            <div class="col-8">
+
+                <h1 class="mt-4">{{complaint.title}}</h1>
+
+                <p class="lead">
+                    by
+                    <a href="{% url 'profile' %}">{{complaint.user_id}}</a>
+                </p>
+                <span class="badge badge-dark">Status</span>
+                {% if complaint.status == 1 %}
+                <span class="badge badge-warning">Pending</span>
+                {% else %}
+                <span class="badge badge-success">Solved</span>
+                {% endif %}<br><br>
+                <hr style="width: 100%;">
+
+                <p>{{complaint.date_posted}}</p>
+
+                <hr style="width: 100%;"><br>
+
+                <p class="lead"><mark>{{complaint.details}}</mark></p>
+
+
+
+                {% if request.user.profile.is_employee %}
+                <form action="{% url 'status-change' complaint.id %}" method="POST">
+                    {% csrf_token %}
+                    <div class="btn-group">
+                        <button class="btn btn-secondary btn-sm dropdown-toggle" type="submit" data-toggle="dropdown"
+                            aria-haspopup="true" aria-expanded="false">
+                            Change status
+                        </button>
+                        <div class="dropdown-menu" style="background-color: #f8f9fa;">
+                            <button type="submit" class="btn btn-light w-100" name="Solved">Solved</button>
+                            <hr class="w-100">
+                            <button type="submit" class="btn btn-light w-100" name="Pending">Pending</button>
+
+                        </div>
+                    </div>
+                </form><br>
+                {% endif %}
+                <hr style="width: 100%;">
+                <!-- Comments Form -->
+                <div class="card my-4">
+                    <h5 class="card-header">Leave a feedback:</h5>
+                    <div class="card-body">
+                        <form method="POST" action="{% url 'complaint-detail' complaint.id %}">
+                            <div class="form-group">
+                                {% csrf_token %}
+                                {{feedback_form|crispy}}
+                            </div>
+                            <input class="btn btn-primary" type="submit" value="Submit">
+                        </form>
+                    </div>
+                </div>
+
+                {% for feedback in feedbacks %}
+                <div class="media mb-4">
+                    <img class="d-flex mr-3 rounded-circle" src="{{ feedback.user.profile.image.url }}" alt=""
+                        style="width:60px;height:60px;">
+                    <div class="media-body">
+                        <h5 class="mt-0"><strong>{{feedback.user}}</strong></h5>
+                        <span class="text-muted"><em>{{feedback.content}}</em></span>
+                    </div>
+                </div>
+                {% endfor %}
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}
